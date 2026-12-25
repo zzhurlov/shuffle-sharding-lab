@@ -11,8 +11,6 @@ type Shard struct {
 	ID         int
 	Servers    []*server.VirtualServer
 	Clients    []*client.Client
-	currentCap int
-	down       bool
 }
 
 func newShard(id, shardSize int) *Shard {
@@ -21,19 +19,26 @@ func newShard(id, shardSize int) *Shard {
 
 func (sh *Shard) AddServer(server *server.VirtualServer) error {
 	sh.Servers = append(sh.Servers, server)
-	sh.currentCap += server.Cap
 	return nil
 }
 
 func (sh *Shard) AddClient(client *client.Client) error {
-	if sh.down {
-		return fmt.Errorf("shard is down")
-	}
 	sh.Clients = append(sh.Clients, client)
-	
-	sh.currentCap -= client.RPS
-	if sh.currentCap < 0 {
-		sh.down = true
+	leftServers := len(sh.Servers)
+
+	for _, s := range sh.Servers {
+		l := client.RPS/leftServers
+
+		if res := s.Load + l; res > s.Cap {
+			s.Down = true
+			leftServers--
+			if leftServers <= 0 {
+				return fmt.Errorf("no alive servers left")
+			}
+			continue
+		} else {
+			s.Load = res
+		}
 	}
 	return nil
 }

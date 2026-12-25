@@ -4,6 +4,8 @@ type VirtualServer struct {
 	ID   int
 	Name string
 	Cap  int
+	Load int
+	Down bool
 }
 
 func New(id int, name string, cap int) *VirtualServer {

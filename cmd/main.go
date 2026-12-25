@@ -19,18 +19,15 @@ func main() {
 	})
 	sys.AddClient(&client.Client{
 		Domain: "facebook.com",
-		RPS: 100,
+		RPS: 120,
 	})
 	sys.AddClient(&client.Client{
 		Domain: "youtube.com",
-		RPS: 100,
+		RPS: 180,
 	})
 	sys.AddClient(&client.Client{
 		Domain: "chatgpt.com",
-		RPS: 1150,
+		RPS: 1200,
 	})
 	sys.Describe(capPerServer)
-
-	// run load testing
-	sys.CheckLoad(capPerServer)
 }

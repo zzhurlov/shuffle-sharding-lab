@@ -34,9 +34,10 @@ func (sys *System) addShuffleClient(c *client.Client) {
 
 	shServers := dupPool[:sys.options.ShardSize]
 	sh := newShard(int(hash), sys.options.ShardSize)
-	sh.AddClient(c)
 	for _, s := range shServers {
 		sh.AddServer(s)
 	}
+
+	sh.AddClient(c)
 	sys.Shards[int(hash)] = sh
 }
