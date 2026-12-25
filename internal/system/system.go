@@ -17,6 +17,7 @@ const (
 type System struct {
 	ServerPool []*server.VirtualServer
 	Shards     map[int]*Shard
+	
 	options    SystemOptions
 }
 
